@@ -1,6 +1,6 @@
 import { fits, ownChecks } from '../../../kit/bench/checks';
 import { holds } from '../../../kit/bench/finding';
-import { apart } from '../../../kit/bench/results';
+import { apart, furthest } from '../../../kit/bench/results';
 import { results } from './results';
 import { pulled } from './silence';
 
@@ -9,7 +9,7 @@ import { pulled } from './silence';
  * pulling the plug still give what is in `results.json`? Another ngspice counts a little differently, so there is some room.
  */
 const named = (name: string, value: number) => ({ name, value });
-export const ownProblems = (): readonly string[] => {
+export const ownResults = () => {
   const known = results();
   const checks = ownChecks();
   const { findings, ways } = pulled();
@@ -27,9 +27,10 @@ export const ownProblems = (): readonly string[] => {
       ...[named(`${way}: volt`, volt), named(`${way}: until`, until * 1e3)],
     ]),
   ];
-  return [
+  const problems = [
     ...checks.filter((check) => !fits(check)).map(({ part, what }) => `${part}: ${what} is wrong`),
     ...findings.filter((finding) => !holds(finding)).map(({ what }) => `${what}: beyond its limit`),
     ...apart(before, now),
   ];
+  return { problems, words: furthest(before, now) };
 };

@@ -5,7 +5,7 @@ import { written } from '../../../kit/bench/results';
 import { modelProblems, need, ngspiceProblems } from '../../../kit/tools';
 import { comesIn } from './inputs';
 import { outputs } from './outputs';
-import { ownProblems } from './own';
+import { ownResults } from './own';
 import { pictures } from './pictures';
 import { regulator } from './regulator';
 import { type AllResults, fingerprint, RESULTS } from './results';
@@ -23,7 +23,9 @@ const say = (isGood: boolean, words: string) => {
 };
 if (process.argv.includes('--own')) {
   need(ngspiceProblems());
-  need(ownProblems());
+  const { problems, words } = ownResults();
+  console.log(words);
+  need(problems);
   say(true, 'Our own models give what we know');
   process.exit(0);
 }

@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest';
-import { apart } from './results';
+import { apart, furthest } from './results';
 
+test('it says which number moved most', () => {
+  expect(
+    furthest(BEFORE, [
+      { name: 'volt', value: 6.3 },
+      { name: 'silence', value: 0.01 },
+    ]),
+  ).toBe('2 numbers, at most 5.0 % away: volt');
+});
 const BEFORE = [
   { name: 'volt', value: 6 },
   { name: 'silence', value: 0 },

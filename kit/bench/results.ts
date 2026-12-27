@@ -20,6 +20,17 @@ type Named = Readonly<{ name: string; value: number }>;
 /** How far a result may be from the one we know: this part of it, or this much. */
 const PART = 0.05;
 const LITTLE = 0.02;
+const partOf = (old: number, value: number) =>
+  Math.abs(value - old) <= LITTLE ? 0 : Math.abs(value / old - 1);
+/** The number that moved most, for whoever wants to know how much room was needed. */
+export const furthest = (before: readonly Named[], now: readonly Named[]) => {
+  const moved = now.flatMap(({ name, value }) => {
+    const old = before.find((other) => other.name === name);
+    return old === undefined ? [] : [{ name, part: partOf(old.value, value) }];
+  });
+  const [most] = moved.toSorted((a, b) => b.part - a.part);
+  return `${String(moved.length)} numbers, at most ${((most?.part ?? 0) * 100).toFixed(1)} % away: ${most?.name ?? ''}`;
+};
 /** What is not the same as before, in words. */
 export const apart = (before: readonly Named[], now: readonly Named[]): readonly string[] =>
   now.flatMap(({ name, value }) => {
