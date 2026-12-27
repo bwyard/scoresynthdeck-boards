@@ -6,6 +6,7 @@ import { PAGES } from './circuit/pages';
 export const BOARD: Board = {
   project: 'audio-board',
   title: 'Audio board: converters',
+  revision: '0.1',
   about: 'Audio board of the synth deck',
   state: 'Not built and not measured.',
   ...{ size: SIZE, layers: LAYERS, holes: HOLES, marks: MARKS, groups: BLOCKS, pages: PAGES },

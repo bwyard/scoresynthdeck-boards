@@ -16,7 +16,7 @@ const table = (project: string, kind: 'sym' | 'fp', file: string): Node => [
     ['descr', text('Every part of this board')],
   ],
 ];
-const files = (board: Board): readonly (readonly [string, string])[] => {
+const filesOf = (board: Board): readonly (readonly [string, string])[] => {
   const { project } = board;
   return (
     [
@@ -58,7 +58,7 @@ const settings = (project: string) =>
 export const writeProject = async (board: Board, folder: string) => {
   const { project } = board;
   await mkdir(`${folder}/${project}.pretty`, { recursive: true });
-  const all = [...files(board), [`${project}.kicad_pro`, settings(project)] as const];
+  const all = [...filesOf(board), [`${project}.kicad_pro`, settings(project)] as const];
   await Promise.all(all.map(([name, content]) => writeFile(`${folder}/${name}`, content)));
   return all.map(([name, content]) => `${name}\n${content}`).join('');
 };

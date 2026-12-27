@@ -3,7 +3,7 @@ import { type Item, onBoard, type Place, roomOf } from '../item';
 import type { Box } from '../part';
 import { bodyOf, HOLE, hole, isMarked, MARK, mark, nameOf } from './footprints';
 import { fieldsOf, placeOf } from './schematic';
-import { effects, idOf, inLibrary, type Node, stroke, text } from './text';
+import { effects, idOf, inLibrary, madeBy, type Node, stroke, text } from './text';
 
 /** Writes the board for KiCad: every part in its place and connected, names that can be read, and the wires. */
 const MIDDLE = [148, 105] as const;
@@ -91,25 +91,15 @@ export const namesOf = (board: Board): readonly Words[] => {
 /** Contacts that go nowhere get the name that KiCad gives them, so that drawing and board say the same. */
 const openName = ({ name, part }: Item, pin: string) =>
   `unconnected-(${name}-${pin}-Pad${String(part.pins.indexOf(pin) + 1)})`;
-type Numbers = ReadonlyMap<string, number>;
-const numbersOf = (items: readonly Item[]): Numbers => {
-  const nets = [
-    ...new Set(items.flatMap((item) => Object.values(item.nets)).filter((net) => net !== null)),
-  ].toSorted((a, b) => (a < b ? -1 : 1));
-  const open = items.flatMap((item) =>
-    item.part.pins.filter((pin) => item.nets[pin] === null).map((pin) => openName(item, pin)),
-  );
-  return new Map([...nets, ...open].map((net, i) => [net, i + 1]));
-};
 const netNode =
-  (numbers: Numbers, item: Item) =>
+  (item: Item) =>
   (nr: string): readonly Node[] => {
     const pin = item.part.pins[Number(nr) - 1] ?? '';
     const net = item.nets[pin] ?? openName(item, pin);
     const { kinds = {} } = item.part;
     const kind = Object.entries(kinds).find(([, pins]) => pins.includes(pin))?.[0] ?? 'passive';
     return [
-      ['net', numbers.get(net) ?? 0, text(net)],
+      ['net', text(net)],
       ['pinfunction', text(pin)],
       ['pintype', text(item.nets[pin] === null ? `${kind}+no_connect` : kind)],
     ];
@@ -127,7 +117,7 @@ const hidden = (name: string, value: string): Node => [
 /** From the board to a part that is turned. */
 const seenFrom = ([x, y, turn = 0]: Place, [bx, by]: Spot) =>
   onBoard([0, 0, (360 - turn) % 360], [bx - x, by - y]);
-type Known = Readonly<{ board: Board; names: readonly Words[]; numbers: Numbers }>;
+type Known = Readonly<{ board: Board; names: readonly Words[] }>;
 const nameNode = ({ names }: Known, item: Item): Node => {
   const words = names.find(({ name }) => name === item.name);
   const isPrinted = words?.words === item.name;
@@ -148,7 +138,7 @@ const nameNode = ({ names }: Known, item: Item): Node => {
   });
 };
 const partNode = (known: Known, item: Item): Node => {
-  const { board, numbers } = known;
+  const { board } = known;
   const { name, part, at } = item;
   const [x, y, turn = 0] = at;
   const { Value, Footprint: _, ...others } = fieldsOf(board, item);
@@ -157,7 +147,7 @@ const partNode = (known: Known, item: Item): Node => {
     ...['attr', part.pads[0]?.[5] === undefined ? 'smd' : 'through_hole'],
     ...(item.isLeftOut === true ? ['exclude_from_pos_files', 'exclude_from_bom', 'dnp'] : []),
   ];
-  const body = bodyOf(part, { turn, net: netNode(numbers, item), key: name }).slice(1);
+  const body = bodyOf(part, { turn, net: netNode(item), key: name }).slice(1);
   return [
     ...[
       'footprint',
@@ -248,11 +238,12 @@ const printedNodes = (names: readonly Words[]): readonly Node[] =>
       ...[idOf(`words ${name}`), effects(size, [], size * 0.15)],
     ]);
 const VIA = { copper: 0.6, hole: 0.3 } as const;
-const wireNodes = ({ tracks = [], vias = [] }: Board, numbers: Numbers): readonly Node[] => {
-  const numberOf = (net: string) => {
-    const nr = numbers.get(net);
-    if (nr === undefined) throw new Error(`A wire of ${net}, and no part has that net`);
-    return nr;
+const wireNodes = (board: Board): readonly Node[] => {
+  const { tracks = [], vias = [] } = board;
+  const known = new Set(itemsOf(board).flatMap(({ nets }) => Object.values(nets)));
+  const netOf = (net: string): Node => {
+    if (!known.has(net)) throw new Error(`A wire of ${net}, and no part has that net`);
+    return ['net', text(net)];
   };
   return [
     ...tracks.flatMap(({ net, layer, width, points }) =>
@@ -260,10 +251,7 @@ const wireNodes = ({ tracks = [], vias = [] }: Board, numbers: Numbers): readonl
         const from = points[i] ?? to;
         return [
           ...['segment', ['start', ...onSheet(from)], ['end', ...onSheet(to)], ['width', width]],
-          ...[
-            ['layer', text(layer)],
-            ['net', numberOf(net)],
-          ],
+          ...[['layer', text(layer)], netOf(net)],
           idOf(`track ${layer} ${from.join()} ${to.join()}`),
         ];
       }),
@@ -271,37 +259,32 @@ const wireNodes = ({ tracks = [], vias = [] }: Board, numbers: Numbers): readonl
     ...vias.map(
       ({ net, at }): Node => [
         ...['via', ['at', ...onSheet(at)], ['size', VIA.copper], ['drill', VIA.hole]],
-        ...[
-          ['layers', text('F.Cu'), text('B.Cu')],
-          ['net', numberOf(net)],
-        ],
+        ...[['layers', text('F.Cu'), text('B.Cu')], netOf(net)],
         idOf(`via ${at.join()}`),
       ],
     ),
   ];
 };
 export const boardNode = (board: Board): Node => {
-  const { project, title, layers, marks, holes } = board;
+  const { project, title, revision, layers, marks, holes } = board;
   const items = itemsOf(board);
-  const known: Known = { board, names: namesOf(board), numbers: numbersOf(items) };
-  const { names, numbers } = known;
+  const known: Known = { board, names: namesOf(board) };
+  const { names } = known;
   const copper = LAYER_NAMES.filter(([, name]) => layers === 4 || !name.startsWith('In'));
   return [
-    ...['kicad_pcb', ['version', 20241229], ['generator', text('pcbnew')]],
+    ...['kicad_pcb', ...madeBy('pcbnew')],
     ...[
-      ['generator_version', text('9.0')],
       ['general', ['thickness', 1.6]],
       ['paper', text('A4')],
     ],
-    ['title_block', ['title', text(title)], ['rev', text('1')]],
+    ['title_block', ['title', text(title)], ['rev', text(revision)]],
     ['layers', ...copper.map(([nr, name, kind]) => [...[nr, text(name), kind]])],
     [
       'setup',
       ['pad_to_mask_clearance', 0.05],
       ['allow_soldermask_bridges_in_footprints', 'no'],
-      ['tenting', 'front', 'back'],
+      ['tenting', ['front', 'yes'], ['back', 'yes']],
     ],
-    ...[['net', 0, text('')], ...[...numbers].map(([net, nr]) => ['net', nr, text(net)])],
     ...items.map((item) => partNode(known, item)),
     ...marks.map(([x, y], i) =>
       extra(project, {
@@ -314,7 +297,7 @@ export const boardNode = (board: Board): Node => {
         body: hole(`hole ${String(i)}`, holes.diameter),
       }),
     ),
-    ...[...outline(halfOf(board)), ...printedNodes(names), ...wireNodes(board, numbers)],
+    ...[...outline(halfOf(board)), ...printedNodes(names), ...wireNodes(board)],
     ['embedded_fonts', 'no'],
   ];
 };

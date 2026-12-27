@@ -36,6 +36,16 @@ export const idOf = (key: string): Node => {
 export const plainId = (key: string) =>
   String((idOf(key) as readonly Node[])[1]).replaceAll('"', '');
 
+/** The numbers that KiCad 10.0 writes itself. A new KiCad may want others: `kicad-cli pcb upgrade --force` shows them. */
+const FORMATS = { pcbnew: 20260206, eeschema: 20260306, kicad_symbol_editor: 20251024 } as const;
+export const madeBy = (program: keyof typeof FORMATS): readonly Node[] => [
+  ...[
+    ['version', FORMATS[program]],
+    ['generator', text(program)],
+  ],
+  ['generator_version', text('10.0')],
+];
+
 export const effects = (
   size: number,
   justify: readonly string[] = [],

@@ -8,6 +8,8 @@ export type Board = Readonly<{
   title: string;
   /** What it is a part of. */
   about: string;
+  /** Goes up with each version that is made, such as `0.1`. In every file, and printed on the board. */
+  revision: string;
   /** How far it is, such as `Not built and not measured.` */
   state: string;
   /** In mm. The middle of the board is 0,0. */

@@ -1,5 +1,5 @@
 import type { Box, Pad, Part } from '../part';
-import { effects, idOf, type Node, stroke, text } from './text';
+import { effects, idOf, madeBy, type Node, stroke, text } from './text';
 
 /** The pads of each part, with what belongs around them. In mm, and KiCad counts y downwards. */
 export const nameOf = ({ kicad }: Part) => kicad.split('/')[1] ?? kicad;
@@ -169,11 +169,7 @@ const property = (name: string, value: string, layer: string): Node => [
   effects(0.8, [], 0.12),
 ];
 const file = (name: string, body: readonly Node[]): Node => [
-  ...['footprint', text(name), ['version', 20241229], ['generator', text('pcbnew')]],
-  ...[
-    ['generator_version', text('9.0')],
-    ['layer', text('F.Cu')],
-  ],
+  ...['footprint', text(name), ...madeBy('pcbnew'), ['layer', text('F.Cu')]],
   property('Reference', 'REF**', 'F.Fab'),
   property('Value', name, 'F.Fab'),
   ...[...body, ['embedded_fonts', 'no']],

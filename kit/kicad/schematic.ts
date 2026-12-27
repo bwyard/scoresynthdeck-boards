@@ -11,7 +11,7 @@ import {
 } from './page';
 import type { Spot, Wire } from './route';
 import { drawingOf, libraryNode, powerNode, type Side, STEP } from './symbols';
-import { effects, idOf, inLibrary, type Node, plainId, stroke, text } from './text';
+import { effects, idOf, inLibrary, madeBy, type Node, plainId, stroke, text } from './text';
 
 /** Writes the drawing for KiCad: a first page, and one page for each group. */
 const ROOT = 'page 1';
@@ -125,11 +125,10 @@ const labelNode = (page: Page, { net, spot, side, key }: Sign): Node => [
 ];
 
 const head = (key: string, paper = 'A4'): readonly Node[] => [
-  ...['kicad_sch', ['version', 20250114], ['generator', text('eeschema')]],
-  ...[['generator_version', text('9.0')], idOf(key), ['paper', text(paper)]],
+  ...['kicad_sch', ...madeBy('eeschema'), idOf(key), ['paper', text(paper)]],
 ];
-const titleBlock = ({ about, state, pages }: Board, title: string, nr: number): Node => [
-  ...['title_block', ['title', text(title)], ['rev', text('1')]],
+const titleBlock = ({ about, state, pages, revision }: Board, title: string, nr: number): Node => [
+  ...['title_block', ['title', text(title)], ['rev', text(revision)]],
   ['company', text(about)],
   ['comment', 1, text(`Page ${String(nr)} of ${String(pages.length + 1)}. ${state}`)],
 ];
@@ -218,8 +217,7 @@ export const symbolLibrary = (board: Board): Node => {
   const all = itemsOf(board).map((item) => drawingOf(board.plugs ?? {}, item));
   const drawings = new Map(all.map((drawing) => [drawing.name, drawing])).values();
   return [
-    ...['kicad_symbol_lib', ['version', 20241209], ['generator', text('kicad_symbol_editor')]],
-    ['generator_version', text('9.0')],
+    ...['kicad_symbol_lib', ...madeBy('kicad_symbol_editor')],
     ...[...drawings].map((drawing) => libraryNode(drawing)),
     ...[...board.supplies, 'PWR_FLAG'].map((net) => powerNode(net)),
   ];

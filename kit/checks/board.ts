@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import { type Board, itemsOf, screwsOf } from '../board';
 import { roomOf } from '../item';
-import { namesOf } from '../kicad/pcb';
+import { boardNode, namesOf } from '../kicad/pcb';
+import { schematics, symbolLibrary } from '../kicad/schematic';
+import { write } from '../kicad/text';
 import type { Box } from '../part';
 
 /** Room between two rectangles, or how deep they are in each other when it is below zero. */
@@ -16,6 +18,18 @@ export const square = ([x, y]: readonly [number, number, number?], half: number)
 export const testBoard = (board: Board) => {
   const items = itemsOf(board);
   const { size, marks } = board;
+
+  test('the files are those of KiCad 10, and have the revision of the board', () => {
+    const next = { ...board, revision: '7.3' };
+    // One page is enough, the others are made in the same way.
+    const pages = schematics({ ...next, pages: board.pages.slice(0, 1) }).map(([, node]) => node);
+    const sheets = [...pages, boardNode(next)].map((node) => write(node));
+    const found = (texts: readonly string[], words: RegExp) =>
+      texts.map((text) => words.exec(text)?.[1]);
+    const all = [...sheets, write(symbolLibrary(next))];
+    expect(found(all, /generator_version "([^"]*)"/)).toEqual(all.map(() => '10.0'));
+    expect(found(sheets, /rev "([^"]*)"/)).toEqual(sheets.map(() => '7.3'));
+  });
 
   test('every part has its own name, and every contact is connected or left open on purpose', () => {
     expect(new Set(items.map(({ name }) => name)).size).toBe(items.length);
