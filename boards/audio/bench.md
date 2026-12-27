@@ -158,4 +158,7 @@ distortion numbers only say that nothing clips. The models are for 27 °C.
 `SBOMAC3` and `SBVM712`. Their terms say nothing about passing them on, so they are not here. The checksums are in `kit/bench/models.ts`, and other files are refused.
 Then `bun boards/audio/documents.ts`. `pnpm boards` does all of it, with the check of KiCad and the tests.
 
+**On Linux, and in CI**, `pnpm boards --own-bench` runs only what needs no model of a maker: our own models against the data sheets, and all ways of pulling the plug. Another version of
+ngspice counts a little differently, so each number may be 5 % away from the one that is here, or 0.02 when it is small. The limits themselves are the same.
+
 **When a part, a value or a limit changes, the tests fail until it has been run again**, and also when a result breaks its limit.
