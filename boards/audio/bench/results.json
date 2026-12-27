@@ -1,0 +1,671 @@
+{
+  "made": "bd32125a425175a481b8ed644c12d3962e386ba6f1cb6e5b7337577ebdb41120",
+  "checks": [
+    {
+      "part": "OPA1679",
+      "what": "Gain without feedback",
+      "value": 120.4,
+      "unit": "dB",
+      "sheet": {
+        "low": 106,
+        "high": 125
+      },
+      "where": "SBOS855E page 8: 106 at least, 114 typical"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Pitch where the gain is 10, times 10",
+      "value": 17.57,
+      "unit": "MHz",
+      "sheet": {
+        "low": 12.8,
+        "high": 24
+      },
+      "where": "SBOS855E page 8: 16 typical"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Speed of the output",
+      "value": 8.103,
+      "unit": "V/µs",
+      "sheet": {
+        "low": 7.2,
+        "high": 10.8
+      },
+      "where": "SBOS855E page 8: 9 typical"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Hiss at 1 kHz",
+      "value": 5.443,
+      "unit": "nV/√Hz",
+      "sheet": {
+        "low": 3.6,
+        "high": 5.6
+      },
+      "where": "SBOS855E page 8: 4.5 typical"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Hiss from 20 Hz to 20 kHz",
+      "value": 0.6305,
+      "unit": "µV",
+      "sheet": {
+        "low": 0.5,
+        "high": 0.9
+      },
+      "where": "SBOS855E page 9, figure 6-1"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Current of one at rest",
+      "value": 2,
+      "unit": "mA",
+      "sheet": {
+        "low": 1.8,
+        "high": 2.5
+      },
+      "where": "SBOS855E page 8: 2 typical, 2.5 at most"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Volt lost at the top, 23 mA",
+      "value": 1.766,
+      "unit": "V",
+      "sheet": {
+        "low": 0.8,
+        "high": 2
+      },
+      "where": "SBOS855E page 12, figure 6-22: about 1.7"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Volt lost at the bottom, 20 mA",
+      "value": 2.171,
+      "unit": "V",
+      "sheet": {
+        "low": 1.4,
+        "high": 2.2
+      },
+      "where": "SBOS855E page 12, figure 6-23: about 1.8"
+    },
+    {
+      "part": "OPA1679",
+      "what": "Current into a short circuit",
+      "value": 48.99,
+      "unit": "mA",
+      "sheet": {
+        "low": 35,
+        "high": 60
+      },
+      "where": "SBOS855E page 8: 50 typical, and figure 6-24"
+    },
+    {
+      "part": "OPA1679, our own",
+      "what": "Pitch where the gain is 10, times 10",
+      "value": 15.32,
+      "unit": "MHz",
+      "sheet": {
+        "low": 12.8,
+        "high": 24
+      },
+      "where": "SBOS855E page 8: 16 typical"
+    },
+    {
+      "part": "OPA1679, our own",
+      "what": "Speed of the output",
+      "value": 8.654,
+      "unit": "V/µs",
+      "sheet": {
+        "low": 7.2,
+        "high": 10.8
+      },
+      "where": "SBOS855E page 8: 9 typical"
+    },
+    {
+      "part": "OPA1679, our own",
+      "what": "Volt lost at the top, about 21 mA",
+      "value": 1.68,
+      "unit": "V",
+      "sheet": {
+        "low": 0.8,
+        "high": 2
+      },
+      "where": "SBOS855E page 12, figure 6-22: about 1.7"
+    },
+    {
+      "part": "OPA1679, our own",
+      "what": "Volt lost at the bottom, about 20 mA",
+      "value": 1.68,
+      "unit": "V",
+      "sheet": {
+        "low": 1.4,
+        "high": 2.2
+      },
+      "where": "SBOS855E page 12, figure 6-23: about 1.8"
+    },
+    {
+      "part": "BAT54S",
+      "what": "Volt at 0.1 mA",
+      "value": 0.2216,
+      "unit": "V",
+      "sheet": {
+        "low": 0.18,
+        "high": 0.24
+      },
+      "where": "BAT54SLT1/D page 2: 0.22 typical, 0.24 at most"
+    },
+    {
+      "part": "BAT54S",
+      "what": "Volt at 1 mA",
+      "value": 0.287,
+      "unit": "V",
+      "sheet": {
+        "low": 0.25,
+        "high": 0.32
+      },
+      "where": "BAT54SLT1/D page 2: 0.29 typical, 0.32 at most"
+    },
+    {
+      "part": "BAT54S",
+      "what": "Volt at 10 mA",
+      "value": 0.3606,
+      "unit": "V",
+      "sheet": {
+        "low": 0.31,
+        "high": 0.4
+      },
+      "where": "BAT54SLT1/D page 2: 0.35 typical, 0.4 at most"
+    },
+    {
+      "part": "BAT54S",
+      "what": "Volt at 100 mA",
+      "value": 0.5195,
+      "unit": "V",
+      "sheet": {
+        "low": 0.48,
+        "high": 0.8
+      },
+      "where": "BAT54SLT1/D page 2: 0.52 typical, 0.8 at most"
+    },
+    {
+      "part": "1N4148W",
+      "what": "Volt at 10 mA",
+      "value": 0.7544,
+      "unit": "V",
+      "sheet": {
+        "low": 0.6,
+        "high": 0.855
+      },
+      "where": "DS30086 page 2: 0.855 at most"
+    },
+    {
+      "part": "SMAJ6.5A",
+      "what": "Volt at 10 mA",
+      "value": 7.402,
+      "unit": "V",
+      "sheet": {
+        "low": 7.22,
+        "high": 7.98
+      },
+      "where": "Vishay 88390 page 2"
+    },
+    {
+      "part": "SMAJ6.5A",
+      "what": "Volt at 35.7 A",
+      "value": 11.02,
+      "unit": "V",
+      "sheet": {
+        "low": 9.5,
+        "high": 11.2
+      },
+      "where": "Vishay 88390 page 2: 11.2 at most"
+    },
+    {
+      "part": "MMBT3904",
+      "what": "Volt left at 50 mA",
+      "value": 0.1815,
+      "unit": "V",
+      "sheet": {
+        "low": 0.05,
+        "high": 0.3
+      },
+      "where": "MMBT3904/D page 4: 0.3 at most"
+    },
+    {
+      "part": "TPS7A3901",
+      "what": "+6 V with 150 mA",
+      "value": 5.952,
+      "unit": "V",
+      "sheet": {
+        "low": 5.874,
+        "high": 6.053
+      },
+      "where": "SBVS263B section 5.5: 1.188 V, 1.5 %"
+    },
+    {
+      "part": "TPS7A3901",
+      "what": "-6 V with 150 mA",
+      "value": 5.958,
+      "unit": "V",
+      "sheet": {
+        "low": 5.75,
+        "high": 6.106
+      },
+      "where": "SBVS263B section 5.5: 3 %"
+    },
+    {
+      "part": "TPS7A3901",
+      "what": "Volt lost at 150 mA, plus",
+      "value": 0.3284,
+      "unit": "V",
+      "sheet": {
+        "low": 0.1,
+        "high": 0.5
+      },
+      "where": "SBVS263B section 5.5: 0.5 at most"
+    },
+    {
+      "part": "TPS7A3901",
+      "what": "Volt lost at 150 mA, minus",
+      "value": 0.2576,
+      "unit": "V",
+      "sheet": {
+        "low": 0.1,
+        "high": 0.4
+      },
+      "where": "SBVS263B section 5.5: 0.4 at most"
+    }
+  ],
+  "findings": [
+    {
+      "nr": 20,
+      "what": "XLR, 20 Hz against 1 kHz, 10 m of cable",
+      "value": 0.0006413,
+      "unit": "dB",
+      "most": 0.5
+    },
+    {
+      "nr": 20,
+      "what": "XLR, 20 kHz against 1 kHz, 10 m of cable",
+      "value": 0.2525,
+      "unit": "dB",
+      "most": 0.5
+    },
+    {
+      "nr": 3,
+      "what": "Highest point of the curve up to 20 MHz, above 1 kHz",
+      "value": 0.0006413,
+      "unit": "dB",
+      "most": 0.5
+    },
+    {
+      "nr": 20,
+      "what": "What is left out at 400 kHz",
+      "value": 23.23,
+      "unit": "dB",
+      "least": 20
+    },
+    {
+      "nr": 2,
+      "what": "Loudest into 10 000 ohm, supplies at their lowest",
+      "value": 14.09,
+      "unit": "dBu",
+      "least": 14
+    },
+    {
+      "nr": 20,
+      "what": "Distortion at the loudest, by clipping",
+      "value": 0.002424,
+      "unit": "%",
+      "most": 0.01
+    },
+    {
+      "nr": 3,
+      "what": "Contact 3 to ground: loudest",
+      "value": 2.01,
+      "unit": "V",
+      "least": 1.95
+    },
+    {
+      "nr": 3,
+      "what": "Contact 3 to ground: distortion, by clipping",
+      "value": 0.001335,
+      "unit": "%",
+      "most": 0.01
+    },
+    {
+      "nr": 3,
+      "what": "Contact 3 to ground: peak current of that amplifier",
+      "value": 11.66,
+      "unit": "mA",
+      "most": 24
+    },
+    {
+      "nr": 3,
+      "what": "How far from ringing, 1 to 100 m of cable, also with contact 3 to ground",
+      "value": 77.59,
+      "unit": "°",
+      "least": 45
+    },
+    {
+      "nr": 20,
+      "what": "Hiss of converter, filter and amplifiers, below the loudest",
+      "value": 113.3,
+      "unit": "dB",
+      "least": 100
+    },
+    {
+      "nr": 20,
+      "what": "Of that, what filter and amplifiers add",
+      "value": 0.7237,
+      "unit": "dB",
+      "most": 1
+    },
+    {
+      "nr": 10,
+      "what": "Plug pulled in silence: how long a click can last, relay of 3 ms",
+      "value": 2.64,
+      "unit": "ms",
+      "most": 3
+    },
+    {
+      "nr": 10,
+      "what": "The same: the most it can be. Over 0.01 V, so nr 10 is not met",
+      "value": 6.26,
+      "unit": "V"
+    },
+    {
+      "nr": 10,
+      "what": "The same: how long, relay of 1.2 ms",
+      "value": 0.8393,
+      "unit": "ms"
+    },
+    {
+      "nr": 10,
+      "what": "Plug pulled in silence, with C1006 fitted, 20 % too small",
+      "value": 0,
+      "unit": "mV",
+      "most": 10
+    },
+    {
+      "nr": 10,
+      "what": "Plug pulled in the loudest music: the most it can be",
+      "value": 6.281,
+      "unit": "V"
+    },
+    {
+      "nr": 10,
+      "what": "The same: the music itself",
+      "value": 5.545,
+      "unit": "V"
+    },
+    {
+      "nr": 10,
+      "what": "Relay closes, amplifiers as wrong as allowed, converter perfect",
+      "value": 7.545,
+      "unit": "mV",
+      "most": 10
+    },
+    {
+      "nr": 14,
+      "what": "Guitar: lost by 10 000 ohm in the way, 1 kHz",
+      "value": 0.08684,
+      "unit": "dB",
+      "most": 0.2
+    },
+    {
+      "nr": 14,
+      "what": "Guitar: 20 kHz against 1 kHz, behind 10 000 ohm",
+      "value": 0.3554,
+      "unit": "dB"
+    },
+    {
+      "nr": 14,
+      "what": "Guitar at +10 dBu: at the converter",
+      "value": 2.021,
+      "unit": "V",
+      "most": 2.1
+    },
+    {
+      "nr": 14,
+      "what": "Guitar at +10 dBu: distortion, by clipping",
+      "value": 0.001666,
+      "unit": "%",
+      "most": 0.01
+    },
+    {
+      "nr": 15,
+      "what": "Line in, loud, +24 dBu: at the converter",
+      "value": 1.925,
+      "unit": "V",
+      "most": 2.1
+    },
+    {
+      "nr": 15,
+      "what": "The same: distortion, from a mixer without any ohm",
+      "value": 0.001207,
+      "unit": "%",
+      "most": 0.01
+    },
+    {
+      "nr": 15,
+      "what": "The same: distortion, from a mixer with 150 ohm",
+      "value": 0.265,
+      "unit": "%"
+    },
+    {
+      "nr": 15,
+      "what": "The same: into the contact for \"normal\", which is not in use",
+      "value": 0.9564,
+      "unit": "mA",
+      "most": 5
+    },
+    {
+      "nr": 15,
+      "what": "The same: into the amplifier for the guitar",
+      "value": 1.212,
+      "unit": "mA",
+      "most": 10
+    },
+    {
+      "nr": 15,
+      "what": "Line in, normal, +14 dBu: at the converter",
+      "value": 1.902,
+      "unit": "V",
+      "most": 2.1
+    },
+    {
+      "nr": 15,
+      "what": "The same: distortion, from a mixer without any ohm",
+      "value": 0.000441,
+      "unit": "%",
+      "most": 0.01
+    },
+    {
+      "nr": 15,
+      "what": "The same: distortion, from a mixer with 150 ohm",
+      "value": 0.09518,
+      "unit": "%"
+    },
+    {
+      "nr": 4,
+      "what": "48 V plugged into XLR while it plays: peak current through the diodes",
+      "value": 0.2071,
+      "unit": "A",
+      "most": 0.6
+    },
+    {
+      "nr": 4,
+      "what": "The same: how long it is above 0.05 A",
+      "value": 0.003671,
+      "unit": "ms",
+      "most": 10
+    },
+    {
+      "nr": 4,
+      "what": "The same: highest volt on +6 V",
+      "value": 5.826,
+      "unit": "V",
+      "most": 7.594
+    },
+    {
+      "nr": 4,
+      "what": "The same: watt in the 200 ohm, for as long as it lasts",
+      "value": 0.012,
+      "unit": "W",
+      "most": 0.125
+    },
+    {
+      "nr": 4,
+      "what": "The same: distortion of the tone while 48 V are there",
+      "value": 0.003459,
+      "unit": "%",
+      "most": 0.01
+    },
+    {
+      "nr": 4,
+      "what": "The same: the loudest tone while 48 V are there",
+      "value": 13.79,
+      "unit": "dBu"
+    },
+    {
+      "nr": 31,
+      "what": "+6 V: highest while it starts",
+      "value": 5.962,
+      "unit": "V",
+      "most": 6.14
+    },
+    {
+      "nr": 31,
+      "what": "+6 V: is there after",
+      "value": 3.121,
+      "unit": "ms"
+    },
+    {
+      "nr": 31,
+      "what": "+6 V: lowest when the load jumps from 30 to 150 mA",
+      "value": 5.913,
+      "unit": "V",
+      "least": 5.783
+    },
+    {
+      "nr": 31,
+      "what": "+6 V: highest when it goes back",
+      "value": 5.997,
+      "unit": "V",
+      "most": 6.14
+    },
+    {
+      "nr": 31,
+      "what": "+6 V: still away from its place 0.2 ms after a jump",
+      "value": 8.745,
+      "unit": "mV"
+    },
+    {
+      "nr": 31,
+      "what": "-6 V: highest while it starts",
+      "value": 5.935,
+      "unit": "V",
+      "most": 6.2
+    },
+    {
+      "nr": 31,
+      "what": "-6 V: is there after",
+      "value": 3.346,
+      "unit": "ms"
+    },
+    {
+      "nr": 31,
+      "what": "-6 V: lowest when the load jumps from 30 to 150 mA",
+      "value": 5.908,
+      "unit": "V",
+      "least": 5.666
+    },
+    {
+      "nr": 31,
+      "what": "-6 V: highest when it goes back",
+      "value": 5.981,
+      "unit": "V",
+      "most": 6.2
+    },
+    {
+      "nr": 31,
+      "what": "-6 V: still away from its place 0.2 ms after a jump",
+      "value": 17.58,
+      "unit": "mV"
+    }
+  ],
+  "ways": [
+    {
+      "way": "As it is, relay of 3 ms",
+      "volt": 6.26,
+      "lasts": 0.00264,
+      "until": 0.003135,
+      "supply": 0.9464
+    },
+    {
+      "way": "As it is, relay of 1.2 ms",
+      "volt": 6.26,
+      "lasts": 0.0008393,
+      "until": 0.001334,
+      "supply": 2.176
+    },
+    {
+      "way": "As it is, usual load, relay of 3 ms",
+      "volt": 6.24,
+      "lasts": 0.00247,
+      "until": 0.003277,
+      "supply": 1.491
+    },
+    {
+      "way": "As it is, usual load, relay of 1.2 ms",
+      "volt": 6.24,
+      "lasts": 0.00067,
+      "until": 0.001477,
+      "supply": 2.606
+    },
+    {
+      "way": "Sees it earlier: at 4.45 V",
+      "volt": 6.262,
+      "lasts": 0.002454,
+      "until": 0.003076,
+      "supply": 1.031
+    },
+    {
+      "way": "680 µF more",
+      "volt": 1.72,
+      "lasts": 0.000912,
+      "until": 0.0037,
+      "supply": 2.897
+    },
+    {
+      "way": "1000 µF more",
+      "volt": 1.156,
+      "lasts": 0.00009224,
+      "until": 0.003963,
+      "supply": 3.179
+    },
+    {
+      "way": "**With C1006**, 1500 µF",
+      "volt": 0,
+      "lasts": 0,
+      "until": 0.004328,
+      "supply": 3.286
+    },
+    {
+      "way": "With C1006 at the end of its life",
+      "volt": 0,
+      "lasts": 0,
+      "until": 0.003974,
+      "supply": 3.226
+    },
+    {
+      "way": "Four switches in the filters",
+      "volt": 0.00003036,
+      "lasts": 0,
+      "until": 0.003135,
+      "supply": 0.9464
+    }
+  ]
+}
