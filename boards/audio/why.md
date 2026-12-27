@@ -228,15 +228,15 @@ These places stay empty, and are not in the list below:
 <!-- parts, from the code -->
 | Part | How many | Where |
 |---|---|---|
-| [B14B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J1 |
-| [B9B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J2 |
-| [B2B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J3 |
-| [B6B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J4 |
-| [B3B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 2 | J5, J6 |
-| [B4B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J7 |
-| [B10B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J8 |
-| [B5B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 1 | J9 |
-| [B11B-PH-K-S](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf) | 2 | J10, J11 |
+| [B14B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J1 |
+| [B9B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J2 |
+| [B2B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J3 |
+| [B6B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J4 |
+| [B3B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 2 | J5, J6 |
+| [B4B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J7 |
+| [B10B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J8 |
+| [B5B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 1 | J9 |
+| [B11B-PH-K-S](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) | 2 | J10, J11 |
 | [RC0603FR-0733RL](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L) | 11 | R101, R102, R103, R104, R105, R106, R1701, R1702, R1703, R1704, R1706 |
 | [SN74CBTLV3245APWR](https://www.ti.com/lit/ds/symlink/sn74cbtlv3245a.pdf) | 1 | U13 |
 | [CL10B104KB8NNNC](https://product.samsungsem.com/mlcc/CL10B104KB8NNN.do) | 41 | C101, C102, C104, C108, C1103, C1301, C1401, C1501, C1601, C1701, C1801, C1901, C2001, C2002, C2004, C2008, C201, C202, C204, C208, C2101, C2102, C2201, C2202, C2301, C2302, C2402, C2403, C2501, C301, C302, C304, C308, C402, C403, C404, C405, C501, C502, C601, C602 |
@@ -247,7 +247,7 @@ These places stay empty, and are not in the list below:
 | [TLV803EA29DBZR](https://www.ti.com/lit/ds/symlink/tlv803e.pdf) | 1 | U16 |
 | [RC0603FR-074K7L](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L) | 4 | R111, R112, R113, R2501 |
 | [RC0603FR-071KL](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L) | 4 | R114, R115, R2704, R2804 |
-| [SMAJ6.0A-E3/61](https://www.vishay.com/docs/88390/smaj50a.pdf) | 1 | D50 |
+| [SMAJ6.0A-E3/61](https://www.vishay.com/docs/88390/smaj50a.pdf) (the sheet is for the whole family, SMAJ5.0A to SMAJ188CA) | 1 | D50 |
 | [TPS259474ARPWR](https://www.ti.com/lit/ds/symlink/tps25947.pdf) | 1 | U10 |
 | [CL10B105KA8NNNC](https://product.samsungsem.com/mlcc/CL10B105KA8NNN.do) | 10 | C1001, C2601, C2602, C401, C701, C702, C801, C802, C901, C902 |
 | [CL10B103KB8NNNC](https://product.samsungsem.com/mlcc/CL10B103KB8NNN.do) | 7 | C1002, C1005, C110, C1106, C1202, C1206, C1207 |
@@ -274,7 +274,7 @@ These places stay empty, and are not in the list below:
 | [TPS7A3901DSCR](https://www.ti.com/lit/ds/symlink/tps7a39.pdf) | 1 | U12 |
 | [RC0603FR-0740K2L](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L) | 1 | R1202 |
 | [RC0603FR-0749K9L](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L) | 1 | R1204 |
-| [SMAJ6.5A-E3/61](https://www.vishay.com/docs/88390/smaj50a.pdf) | 2 | D51, D52 |
+| [SMAJ6.5A-E3/61](https://www.vishay.com/docs/88390/smaj50a.pdf) (the sheet is for the whole family, SMAJ5.0A to SMAJ188CA) | 2 | D51, D52 |
 | [TPS7A2033PDBVR](https://www.ti.com/lit/ds/symlink/tps7a20.pdf) | 4 | U26, U7, U8, U9 |
 | [PCM5242RHBR](https://www.ti.com/lit/ds/symlink/pcm5242.pdf) | 4 | U1, U2, U20, U3 |
 | [CL21B106KOQNNNE](https://product.samsungsem.com/mlcc/CL21B106KOQNNN.do) | 19 | C103, C109, C2003, C2009, C203, C209, C303, C309, C406, C407, C408, C410, C411, C412, C413, C414, C415, C416, C417 |

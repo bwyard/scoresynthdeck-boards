@@ -13,9 +13,10 @@ export const partTable = (all: readonly Item[]) => {
     '|---|---|---|',
     ...numbers.map((number) => {
       const items = real.filter(({ part }) => part.number === number);
-      const sheet = items[0]?.part.sheet ?? '';
+      const { sheet = '', sheetSays } = items[0]?.part ?? {};
+      const more = sheetSays === undefined ? '' : ` (${sheetSays})`;
       const names = items.map(({ name }) => name).toSorted((a, b) => a.localeCompare(b, 'en'));
-      return `| [${number}](${sheet}) | ${String(items.length)} | ${names.join(', ')} |`;
+      return `| [${number}](${sheet})${more} | ${String(items.length)} | ${names.join(', ')} |`;
     }),
   ];
 };

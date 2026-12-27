@@ -25,6 +25,8 @@ type Kinds = Readonly<
 export type Part = Readonly<{
   number: string;
   sheet: string;
+  /** Beside the link, when the name of the sheet is that of another part. */
+  sheetSays?: string;
   /** In the order of the pin numbers. The metal plate below a chip is the last one. */
   pins: readonly string[];
   pads: readonly Pad[];
