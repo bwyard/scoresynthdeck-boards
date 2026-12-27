@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    # feat/setup only until it is merged: a workflow can be started by hand once it is on main.
+    branches: [main, feat/setup]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # A pull request only checks the boards that it changes. Everything else checks all of them.
+  SINCE: ${{ github.event_name == 'pull_request' && '--since=HEAD^1' || '' }}
+
+jobs:
+  # GitHub's runners are only for a public repository, and KiCad's image is not made for ours. While this repository is private this
+  # job runs on our own runner and fails, and the others do not start.
+  public:
+    name: This repository is public
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "Linux", "ARM64"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - name: Stop when it is private
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [ "$PRIVATE" != "false" ]; then
+            echo "::error::These jobs use GitHub's runners, and those are only for public repositories."
+            exit 1
+          fi
+
+  code:
+    name: Code
+    needs: public
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  boards:
+    name: KiCad
+    needs: public
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: kicad/kicad:10.0.9@sha256:a76312572fee46b01e877c387935de542c5715d5c538ae7a6b3557663e92cc10
+      options: --user root
+    steps:
+      - *checkout
+      - &bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - name: The folder belongs to somebody else in here, and git has to accept that
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: bun kit/all.ts --kicad $SINCE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: boards
+          path: |
+            out/*/kicad/*.pdf
+            out/*/kicad/*.json
+            out/*/kicad/parts.csv
+          if-no-files-found: ignore
+          retention-days: 14
+
+  bench:
+    name: Bench, our own models
+    needs: public
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *bun
+      - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: bun kit/all.ts --own-bench $SINCE
