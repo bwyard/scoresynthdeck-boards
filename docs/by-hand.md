@@ -11,7 +11,7 @@ The names are those of the [audio board](../boards/audio/why.md).
 | **Not by hand: 7 chips** | The four PCM5242, U10 (TPS259474), U11 (TPS65130) and U12 (TPS7A39) | Contacts below the chip, 0.5 mm or less apart, most with a metal plate in the middle. Nobody can see whether they are joined. **The factory places these** |
 
 **What we suggest:** the factory places everything on the upper side but the plugs. A person solders the plugs, and C1006 when it is needed. With 377 parts, by hand is
-several days, and a mistake is hard to find.
+slow work, and a mistake is hard to find.
 
 If only the 7 chips come from the factory, solder in the order below, and measure after each step.
 
