@@ -233,5 +233,7 @@ const small = (): readonly Check[] => {
     },
   ];
 };
+/** Of the models that we made ourselves. These run everywhere, also in CI. */
+export const ownChecks = () => [...ownAmplifier(), ...small()];
 /** Of the parts that any board can use. */
-export const checks = () => [...amplifier(), ...ownAmplifier(), ...small()];
+export const checks = () => [...amplifier(), ...ownChecks()];

@@ -2,9 +2,10 @@ import { writeFileSync } from 'node:fs';
 import { checks, fits } from '../../../kit/bench/checks';
 import { holds } from '../../../kit/bench/finding';
 import { written } from '../../../kit/bench/results';
-import { kicadProblems, modelProblems, need } from '../../../kit/tools';
+import { modelProblems, need, ngspiceProblems } from '../../../kit/tools';
 import { comesIn } from './inputs';
 import { outputs } from './outputs';
+import { ownProblems } from './own';
 import { pictures } from './pictures';
 import { regulator } from './regulator';
 import { type AllResults, fingerprint, RESULTS } from './results';
@@ -13,13 +14,20 @@ import { supplies } from './supplies';
 
 /**
  * The virtual test bench: `bun boards/audio/bench/run.ts`. It takes the circuit from the same code as the KiCad project, measures it in
- * ngspice, and writes `bench/results.json` and the curves. Needs KiCad and the makers' models. See
- * bench.md.
+ * ngspice, and writes `bench/results.json` and the curves. Needs ngspice and the makers' models. See
+ * bench.md. With `--own` it only runs what needs no model of a maker, and
+ * compares it with the results that are there.
  */
 const say = (isGood: boolean, words: string) => {
   console.log(`${isGood ? 'ok ' : 'BAD'} ${words}`);
 };
-need([...kicadProblems(), ...modelProblems()]);
+if (process.argv.includes('--own')) {
+  need(ngspiceProblems());
+  need(ownProblems());
+  say(true, 'Our own models give what we know');
+  process.exit(0);
+}
+need([...ngspiceProblems(), ...modelProblems()]);
 
 const known = [...checks(), ...regulator()];
 known.forEach((check) => {

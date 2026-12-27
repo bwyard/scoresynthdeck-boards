@@ -77,7 +77,8 @@ const switchOn = () => {
   return peak(curve, 'v(both)');
 };
 
-export const silence = () => {
+/** Only with models of our own, so this also runs where the makers' are not. */
+export const pulled = () => {
   const [music, quiet]: readonly Curves[] = [
     pull({ ...WORST, name: 'pull-music', isPlaying: true }),
     pull({ ...WORST, name: 'pull-quiet' }),
@@ -106,16 +107,20 @@ export const silence = () => {
     ),
     known(10, 'Plug pulled in the loudest music: the most it can be', [loud.volt, 'V']),
     known(10, 'The same: the music itself', [loud.before, 'V']),
-    most(
-      10,
-      'Relay closes, amplifiers as wrong as allowed, converter perfect',
-      [switchOn() * 1e3, 'mV'],
-      AUDIBLE * 1e3,
-    ),
   ];
   return {
     findings,
     ways: ways.map(rowOf),
     curves: { quiet: quiet ?? {}, helped },
   };
+};
+export const silence = () => {
+  const { findings, ...others } = pulled();
+  const closing = most(
+    10,
+    'Relay closes, amplifiers as wrong as allowed, converter perfect',
+    [switchOn() * 1e3, 'mV'],
+    AUDIBLE * 1e3,
+  );
+  return { ...others, findings: [...findings, closing] };
 };

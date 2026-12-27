@@ -16,6 +16,21 @@ const short = (_: string, value: unknown) =>
   typeof value === 'number' ? (Math.abs(value) < 1e-6 ? 0 : Number(value.toPrecision(4))) : value;
 export const written = (results: Results) => `${JSON.stringify(results, short, 2)}\n`;
 
+type Named = Readonly<{ name: string; value: number }>;
+/** How far a result may be from the one we know: this part of it, or this much. */
+const PART = 0.05;
+const LITTLE = 0.02;
+/** What is not the same as before, in words. */
+export const apart = (before: readonly Named[], now: readonly Named[]): readonly string[] =>
+  now.flatMap(({ name, value }) => {
+    const old = before.find((other) => other.name === name);
+    if (old === undefined) return [`${name}: new`];
+    const isNear = Math.abs(value - old.value) <= Math.max(LITTLE, PART * Math.abs(old.value));
+    return isNear
+      ? []
+      : [`${name}: ${value.toPrecision(4)}, and it was ${old.value.toPrecision(4)}`];
+  });
+
 const read = (file: URL) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 /** All code in a folder, in a fixed order. */
 const codeIn = (folder: URL) =>
