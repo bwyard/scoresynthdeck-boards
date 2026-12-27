@@ -13,7 +13,8 @@ marked "calculated" come from `circuit/limits.ts`, and its tests fail when one o
 - They need about five times the room that is in the case now
 
 **Where it stands:** the converter board has a complete circuit and every part has its place, both as [code](circuit).
-KiCad has no error and no warning, except that the wires are not drawn yet. Nobody with experience has looked at all of it.
+KiCad has no error and no warning, except that the wires are not drawn yet. The automatic checks and the reviews by an AI are done. **No person with
+experience has looked at it yet.** That comes before the wires, see [the stages](../../docs/stages.md).
 Nothing is bought for now. [The next step](#the-next-step) is below.
 
 **Why each part was chosen, and why it sits where it does:** [why.md](why.md), with a picture.
@@ -151,12 +152,26 @@ turns the pins of the Pi into inputs. 33 ohm in each line make a mistake harmles
 | GPIO6 | Silences the converters. Silent until the program says otherwise |
 | GPIO16, 17 | Relays of the XLR sockets, and of Amp |
 | GPIO4 | Tells the program whether the board allows sound (`ARMED`) |
-| GPIO0 | The time pulse for the modules. The Pi looks for a memory chip on this pin when it starts, so a few pulses go out then |
+| GPIO0 | The time pulse for the modules. The Pi looks for a memory chip on this pin when it starts, so a few pulses go out then. **We want to move it**, see [below](#the-time-pulse-should-move) |
 | GPIO8, 9, 10, 11 | SPI: gain of the microphone |
 | GPIO7 | 48 V on. Off until the program says otherwise |
 | GPIO14, 15 | MIDI in and out (`midi-uart0-pi5`) |
 | GPIO5 | Joined to ground on the converter board, see above |
 | **Free** | GPIO1. With our own setting file also 24 and 26 |
+
+### The time pulse should move
+Nothing stops the pulses on GPIO0 while the Pi starts, so a module that follows them makes a few steps. The [rules for boards on the
+Pi](https://raw.githubusercontent.com/raspberrypi/hats/master/README.md) also want GPIO0 and GPIO1 left alone when there is no memory chip.
+
+| Way | Costs | For and against |
+|---|---|---|
+| **GPIO24, contact 18. Our advice** | Another contact in the cable, and one number in the code. No new part. Works only with our own setting file of about 40 lines | We want that file anyway for our own clock. With the ready setting GPIO24 is an input, so the pulse stays off and all else works. It is pulled down when the Pi starts, as we know it, **to be tried on a real Pi** |
+| GPIO26, contact 37 | The same | With the plug turned round, contact 37 meets the 5 V of contact 4. So not this one |
+| A pin that is free with the ready setting | - | There is only GPIO1, and that belongs to the memory chip too |
+| Let it pass only when `ARMED` | A chip with two AND gates (SN74LVC2G08, not checked) in place of U25, about $0.30 (estimate) | U14 has no gate to spare. The pulses still go out on GPIO0 while it is `ARMED` and the Pi starts again |
+| `force_eeprom_read=0` in [the settings of the Pi](https://www.raspberrypi.com/documentation/computers/config_txt.html) | One line on the card | It stops the search. But another card brings the pulses back, so only until the pin has moved |
+
+The circuit is as before until the owner has decided.
 
 ### The cable to the Pi
 Two plugs on our side, J1 for sound and J2 for control, and one on the Pi.
@@ -206,7 +221,17 @@ So on the side of the Pi:
 
 - **One plug of 2 x 20 for both cables**, never single wires or small plugs. Moved by one row, it leaves pins bare, and that can be seen
 - Mark contact 1 on the plug. Leave contacts 2, 4 and 39 of it empty. 39 is ground, but turned round it would be 5 V
-- A strip in the case holds the plug in its place. Not drawn yet
+- **A printed collar should make the wrong row impossible. Our advice, not drawn yet.** It is a frame around the 2 x 20 pins, held by the two screws of the Pi at both ends of
+  the row, so it cannot move. The plug fits in only one way: moved by one row it stands on the frame. A slot on one side and a nose on the plug also stop it from being turned round. About
+  $1 of plastic (estimate), and no soldering. It replaces the strip in the case
+
+| Other ways | Price | Why not first |
+|---|---|---|
+| A [plug with a rim](https://www.sparkfun.com/products/13054) in place of the bare pins | $1.05 | The Pi comes with its pins soldered in. 40 contacts have to come out first, and that can break the Pi |
+| A small board of our own, screwed on the Pi, with a socket below and plugs like J1 and J2 above | About $20 for five (estimate) | As safe as the collar, and the cables become simple. But one board more. The second choice |
+| A ready adapter with a rim that is only pushed on | - | We found none. It could be pushed on one row beside, too |
+| Protection on our side | A chip in place of U13 that takes 5 V, and more in each line | It does not help when 5 V meet our ground |
+
 - Before the first start, without power: measure from contact 2 of the Pi to ground of our board. It may not be a short
 
 "A module is here" and the three switches in front of the inputs use no pins of the Pi. They hang on spare contacts of two converters.
@@ -430,6 +455,9 @@ over USB-C, that is not in here. "Usual" is music at a normal level and no headp
 
 Each supply on the worst day. That is 5 V as low as allowed, hot, every output at its loudest and shorted to ground, and each part at the bad end of its data sheet:
 
+**The first line is not measured at the plug.** The deck has to give 4.75 V at plug J3. Behind the guard U10 and the ferrite FB1 4.64 V of that are left, and that is
+the number in the table. What comes after it needs 4.25 V.
+
 <!-- margins, from the code -->
 | Supply | Most that is asked | What it can give | Spare | Volt that are there | Volt it needs | Spare |
 |---|---|---|---|---|---|---|
@@ -610,7 +638,8 @@ A Pi 5 costs more than a Pi 4, look up today's price before buying. The first bo
 Nothing has to be bought for the first two:
 
 1. The app opens 8 channels, on any sound card that has them
-2. Somebody with experience looks at the schematic of board A and the places of its parts (done, see [the readme](../../README.md)). Then the wires
+2. A person with experience looks at the drawing of board A and the places of its parts. **Not done.** The automatic checks and the reviews by an AI are done, and
+   they do not replace it. Only then the wires
 3. A Pi 5 alone, still without a board: load the setting, open 8 in and 8 out, join GPIO21 to 20 and GPIO23 to 22 with a wire, and see
    whether what goes out comes back. That proves the driver for the price of a Pi
 4. Only then order board A
@@ -642,7 +671,7 @@ One list for everything that no sum and no simulation can say. First on a bench 
 - The driver on a real Pi 5, with 8 in and 8 out at once. It is only read in the source
 - How restless the clock of the Pi 5 is, and what that does to nr 20
 - Everything that needs a real board: hum, noise, heat, distortion with a grounded contact, clicks
-- **The contacts of the JST plugs.** Our tools cannot read the drawing. The pads are those of KiCad's library. Look at the drawing before ordering
+- The contacts of the JST plugs were read in [the drawing of the maker](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf), pages 1 and 3, and fit our pads: distance, holes, and on which side contact 1 is. Put a real plug on a print before ordering
 - The pads of the PCM1865 are compared with the drawing by eye only once. Do it again before ordering
 - How strong the OPA1679 is at ±6 V. The figure is for ±18 V
 - How well the supply chips keep noise away: only typical curves, read by eye. The same for the efficiency of the TPS65130
