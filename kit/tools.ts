@@ -3,16 +3,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { delimiter } from 'node:path';
 import { FOLDER, MAKERS } from './bench/models';
+import type { Ngspice } from './bench/start';
 
 /** The two things from outside: KiCad, and the makers' models for the bench. What is wrong with them is said in words. */
 const WANTED = '10.0.';
-const onPath = () =>
+const onPath = (program: string) =>
   (process.env.PATH ?? '')
     .split(delimiter)
-    .flatMap((folder) => [`${folder}/kicad-cli`, `${folder}/kicad-cli.exe`])
+    .flatMap((folder) => [`${folder}/${program}`, `${folder}/${program}.exe`])
     .find((file) => existsSync(file));
 /** KiCad's command-line program. */
-export const kicadCli = () => (process.env.KICAD_CLI ?? onPath() ?? '').replaceAll('\\', '/');
+export const kicadCli = () =>
+  (process.env.KICAD_CLI ?? onPath('kicad-cli') ?? '').replaceAll('\\', '/');
 /** The folder with `bin` and `share` of KiCad. */
 export const kicadHome = () => kicadCli().replace(/\/bin\/[^/]*$/, '');
 
@@ -29,6 +31,19 @@ export const kicadProblems = (): readonly string[] => {
     ? []
     : [`KiCad's own footprints are not in ${kicadHome()}/share/kicad/footprints.`];
 };
+/** The program `ngspice` when there is one, and otherwise the library in KiCad for Windows. */
+export const ngspiceHere = (): Ngspice | undefined => {
+  const file = process.env.NGSPICE ?? onPath('ngspice');
+  if (file !== undefined) return { kind: 'program', file };
+  const home = kicadHome();
+  return existsSync(`${home}/bin/ngspice.dll`) ? { kind: 'library', home } : undefined;
+};
+export const ngspiceProblems = (): readonly string[] =>
+  ngspiceHere() === undefined
+    ? [
+        'There is no ngspice. Windows: set KICAD_CLI, it is a part of KiCad. Linux: install the package ngspice.',
+      ]
+    : [];
 export const modelProblems = (): readonly string[] => {
   const files = MAKERS.map(({ file, link }) => `${file} from ${link}`).join(', ');
   const help = `It is the folder with the makers' models, unpacked: ${files}. Their terms say nothing about passing them on, so they are not in this repo.`;
