@@ -3,16 +3,18 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { type Board, itemsOf } from './board';
-import { PARTS } from '../parts/index';
+import { strangersIn } from './checks/strangers';
 
 /** The kit serves every board, so it may not know any of them. */
 const KIT = fileURLToPath(new URL('.', import.meta.url));
-const FILES = readdirSync(KIT, { recursive: true, encoding: 'utf8' })
-  .filter((name) => name.endsWith('.ts'))
-  .map((name) => ({
-    name: name.replaceAll(sep, '/'),
-    text: readFileSync(join(KIT, name), 'utf8'),
-  }));
+const filesIn = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.ts'))
+    .map((name) => ({
+      name: name.replaceAll(sep, '/'),
+      text: readFileSync(join(folder, name), 'utf8'),
+    }));
+const FILES = filesIn(KIT);
 const PLACE = join(KIT, '../boards');
 const FOLDERS = readdirSync(PLACE).filter((name) => existsSync(join(PLACE, name, 'board.ts')));
 const BOARDS = await Promise.all(
@@ -38,23 +40,18 @@ test.each(FILES)('kit/$name only takes from the kit and the parts', ({ name, tex
   );
   expect(outside).toEqual([]);
 });
-test.each(BOARDS)(
-  'no word of the kit is a net, a part or a name of $folder',
-  ({ folder, board }) => {
-    const items = itemsOf(board);
-    // These are contacts of a part, whatever they are joined to.
-    const general = new Set(['GND', ...PARTS.flatMap(({ pins }) => pins)]);
-    const nets = items.flatMap(({ nets: all }) => Object.values(all)).filter((net) => net !== null);
-    const words = new Set([...nets.filter((net) => !general.has(net)), folder, board.project]);
-    const parts = new Set(items.map(({ name }) => name));
-    const found = FILES.filter(({ name }) => !name.endsWith('.test.ts')).flatMap(({ name, text }) =>
-      [
-        ...(text.match(/[A-Za-z][w-]*/g) ?? []).filter((word) => words.has(word)),
-        ...[...text.matchAll(/'([A-Z]+d+)'/g)]
-          .map(([, word = '']) => word)
-          .filter((word) => parts.has(word)),
-      ].map((word) => `${name}: ${word}`),
+test.each(BOARDS)('no word of the kit and the parts belongs to $folder', ({ folder, board }) => {
+  const found = [...FILES, ...filesIn(join(KIT, '../parts'))]
+    .filter(({ name }) => !name.endsWith('.test.ts'))
+    .flatMap(({ name, text }) =>
+      strangersIn(text, folder, board).map((word) => `${name}: ${word}`),
     );
-    expect(found).toEqual([]);
-  },
-);
+  expect(found).toEqual([]);
+});
+test.each(BOARDS)('a name, a net and a part of $folder would be found', ({ folder, board }) => {
+  const [part, ...others] = itemsOf(board).map(({ name }) => name);
+  const nets = itemsOf(board).flatMap((item) => Object.values(item.nets));
+  const net = nets.find((name) => name?.includes('_')) ?? nets[0] ?? '';
+  const text = `// For ${folder}\nconst a = ['${part ?? ''}', '${others.at(-1) ?? ''}', '${net}'];`;
+  expect(strangersIn(text, folder, board)).toEqual([folder, net, part, others.at(-1)]);
+});

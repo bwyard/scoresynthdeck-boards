@@ -14,7 +14,7 @@ export type Curves = Readonly<Record<string, readonly number[]>>;
 export type Run = Readonly<{
   /** Like `tran 1u 10m`. */
   analysis: string;
-  /** What to keep, like `v(XLR_L_HOT)`. */
+  /** What to keep, like `v(SOUND_OUT)`. */
   keep: readonly string[];
 }>;
 const tableOf = (text: string, names: readonly string[]): Curves => {

@@ -1,6 +1,6 @@
 import { around, type Part, twoRows } from '../kit/part';
 
-/** Eight switches that let go when the board has no power, so that the Pi cannot feed it through a clock line. */
+/** Eight switches that let go when the board has no power, so that nobody can feed it through a line with a clock. */
 export const SN74CBTLV3245A: Part = {
   number: 'SN74CBTLV3245APWR',
   sheet: 'https://www.ti.com/lit/ds/symlink/sn74cbtlv3245a.pdf',
