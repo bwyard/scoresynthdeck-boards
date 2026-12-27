@@ -16,6 +16,6 @@ export const strangersIn = (text: string, folder: string, board: Board): readonl
     ...(text.match(/[A-Za-z][\w-]*/g) ?? []).filter((word) => words.has(word)),
     ...[...text.matchAll(/'([A-Z]+\d+)'/g)]
       .map(([, word = '']) => word)
-      .filter((word) => parts.has(word)),
+      .filter((word) => parts.has(word) && !GENERAL.has(word)),
   ];
 };

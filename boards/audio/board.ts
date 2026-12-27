@@ -1,5 +1,5 @@
 import type { Board } from '../../kit/board';
-import { BLOCKS, HOLES, LAYERS, MARKS, SIZE } from './circuit/converter';
+import { BLOCKS, HOLES, ITEMS, LAYERS, MARKS, SIZE } from './circuit/converter';
 import { PAGES } from './circuit/pages';
 
 /** The converter board, for the kit. */
@@ -13,6 +13,14 @@ export const BOARD: Board = {
   supplies: [
     ...['GND', 'V5_PLUG', 'V5', 'V5_SWITCHER', 'V5_QUIET', 'RAW_PLUS', 'RAW_MINUS'],
     ...['VPLUS', 'VMINUS', 'V3A', 'V3P', 'V3D', 'V3M'],
+  ],
+  stamp: { at: [-44.5, -24.5], size: 1.5 },
+  exceptions: [
+    {
+      parts: ITEMS.filter(({ part }) => part.plate !== undefined).map(({ name }) => name),
+      ...{ hole: 0.2, via: 0.45 },
+      why: 'Texas Instruments draws holes of 0.2 mm between the windows for the solder. Larger ones would take solder away.',
+    },
   ],
   // All that go to the sockets, and those to the other boards.
   plugs: { right: ['J5', 'J6', 'J7', 'J8', 'J10', 'J11'], wide: ['J1', 'J8'] },

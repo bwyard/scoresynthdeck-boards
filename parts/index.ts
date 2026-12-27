@@ -23,6 +23,7 @@ import { fineResistor, largeResistor, resistor } from './resistors';
 import { CAPACITORS } from './ceramic';
 import { LARGE_CAPACITOR } from './large-capacitor';
 import { DIODE } from './diode';
+import { GREEN_LED } from './led';
 import { SCHOTTKY, SURGE_DIODE_6V, SURGE_DIODE_6V5 } from './sma-diodes';
 import { INDUCTOR } from './inductor';
 import { FERRITE } from './ferrite';
@@ -60,6 +61,7 @@ export const PARTS: readonly Part[] = [
   largeResistor(200),
   ...Object.values(CAPACITORS),
   DIODE,
+  GREEN_LED,
   LARGE_CAPACITOR,
   SURGE_DIODE_6V,
   SURGE_DIODE_6V5,

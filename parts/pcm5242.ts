@@ -12,7 +12,7 @@ const fourSides = (): readonly Pad[] =>
   });
 /**
  * Do not "correct" the contacts for I2C. They are those of the table on pages 4 and 5 (SDA 17, SCL 18, ADR2 22, ADR1 32), of
- * the example on page 60 and of the evaluation board (SLAU592A page 7). Table 38 on page 57 has the numbers of another
+ * the circuit on page 60 and of the evaluation board (SLAU592A page 7). Table 38 on page 57 has the numbers of another
  * package (11, 12, 16, 24), and is wrong for this one.
  */
 export const PCM5242: Part = {

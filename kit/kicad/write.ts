@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { type Board, itemsOf } from '../board';
 import { footprintLibrary } from './footprints';
 import { boardNode } from './pcb';
+import { rulesOf, settingsOf } from './rules';
 import { schematics, symbolLibrary } from './schematic';
 import { type Node, text, write } from './text';
 
@@ -33,21 +34,11 @@ const filesOf = (board: Board): readonly (readonly [string, string])[] => {
   ).map(([name, node]) => [name, `${write(node)}\n`]);
 };
 
-/**
- * What the board may not go below. The numbers of a common factory for four layers, with some room:
- * https://jlcpcb.com/capabilities/pcb-capabilities. All of KiCad's own checks stay on, at their own weight.
- */
-const RULES = {
-  ...{ min_clearance: 0.127, min_track_width: 0.127, min_copper_edge_clearance: 0.3 },
-  ...{ min_through_hole_diameter: 0.2, min_via_diameter: 0.45, min_via_annular_width: 0.1 },
-  ...{ min_hole_clearance: 0.2, min_hole_to_hole: 0.45, min_silk_clearance: 0 },
-  ...{ min_text_height: 1, min_text_thickness: 0.15, solder_mask_to_copper_clearance: 0 },
-};
-const settings = (project: string) =>
+const settings = (board: Board) =>
   `${JSON.stringify(
     {
-      board: { design_settings: { meta: { version: 2 }, rules: RULES } },
-      meta: { filename: `${project}.kicad_pro`, version: 3 },
+      board: { design_settings: { meta: { version: 2 }, rules: settingsOf(board) } },
+      meta: { filename: `${board.project}.kicad_pro`, version: 3 },
     },
     null,
     2,
@@ -58,7 +49,11 @@ const settings = (project: string) =>
 export const writeProject = async (board: Board, folder: string) => {
   const { project } = board;
   await mkdir(`${folder}/${project}.pretty`, { recursive: true });
-  const all = [...filesOf(board), [`${project}.kicad_pro`, settings(project)] as const];
+  const all = [
+    ...filesOf(board),
+    [`${project}.kicad_pro`, settings(board)] as const,
+    [`${project}.kicad_dru`, rulesOf(board)] as const,
+  ];
   await Promise.all(all.map(([name, content]) => writeFile(`${folder}/${name}`, content)));
   return all.map(([name, content]) => `${name}\n${content}`).join('');
 };

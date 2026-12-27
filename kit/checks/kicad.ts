@@ -1,11 +1,11 @@
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { type Board, itemsOf } from '../board';
 import { writeProject } from '../kicad/write';
 import type { Pad, Part } from '../part';
 import { PARTS } from '../../parts/index';
-import { kicadCli, kicadHome } from '../tools';
+import { kicadHome } from '../tools';
+import { boardReport, drawingReport, type Found, runIn } from './run';
 
 /**
  * Writes the KiCad project twice, has KiCad check it with all of its rules, and compares the connections that KiCad
@@ -16,33 +16,8 @@ const NOT_YET = 'unconnected_items';
 /** How far, in mm, the middle of our pads may be from those in KiCad's library. TI's own drawings differ a little. */
 const NEAR = 0.25;
 
-const runIn =
-  (folder: string) =>
-  (...args: readonly string[]) => {
-    const kicad = kicadCli();
-    const { status, stdout, stderr } = spawnSync(kicad, args, { cwd: folder, encoding: 'utf8' });
-    if (status !== 0) throw new Error(`${kicad} ${args.join(' ')}\n${stdout}${stderr}`);
-  };
 const sum = (content: string) => createHash('sha256').update(content).digest('hex');
 
-type Found = Readonly<{
-  severity: string;
-  type: string;
-  description: string;
-  items: readonly Readonly<{ description: string }>[];
-}>;
-type Report = Readonly<{
-  violations?: readonly Found[];
-  unconnected_items?: readonly Found[];
-  schematic_parity?: readonly Found[];
-  sheets?: readonly Readonly<{ violations: readonly Found[] }>[];
-}>;
-const foundIn = (report: Report) => [
-  ...(report.violations ?? []),
-  ...(report.unconnected_items ?? []),
-  ...(report.schematic_parity ?? []),
-  ...(report.sheets ?? []).flatMap(({ violations }) => violations),
-];
 const count = (found: readonly Found[]) => {
   const names = found.map(({ severity, type }) => `${severity} ${type}`);
   return [...new Set(names)]
@@ -113,13 +88,7 @@ export const checkBoard = async (board: Board, folder: string) => {
   const run = runIn(folder);
   const read = (file: string) => readFile(`${folder}/${file}`, 'utf8');
   const [first, second] = [await writeProject(board, folder), await writeProject(board, folder)];
-  const reportOf = async (kind: 'sch' | 'pcb') => {
-    const [check, more] = kind === 'sch' ? ['erc', []] : ['drc', ['--schematic-parity']];
-    const options = ['--format', 'json', '--severity-all', ...more, '-o', `${check}.json`];
-    run(kind, check, ...options, `${project}.kicad_${kind}`);
-    return foundIn(JSON.parse(await read(`${check}.json`)) as Report);
-  };
-  const [erc, drc] = [await reportOf('sch'), await reportOf('pcb')];
+  const [erc, drc] = [await drawingReport(folder, project), await boardReport(folder, project)];
   run('sch', 'export', 'netlist', '-o', 'drawing.net', `${project}.kicad_sch`);
   const [drawn, asked] = [ofDrawing(await read('drawing.net')).toSorted(), askedOf(board)];
   // To look at. The drawing has a page for each group, with text that can be searched.
@@ -128,6 +97,9 @@ export const checkBoard = async (board: Board, folder: string) => {
   run('sch', 'export', 'bom', '-o', 'parts.csv', ...columns, `${project}.kicad_sch`);
   const look = ['pcb', 'export', 'pdf', '--mode-single'];
   run(...look, '-l', 'F.Mask,F.SilkS,Edge.Cuts', '-o', 'board.pdf', `${project}.kicad_pcb`);
+  const sides = board.layers === 4 ? 'F.Cu,In1.Cu,In2.Cu,B.Cu' : 'F.Cu,B.Cu';
+  const copper = ['pcb', 'export', 'pdf', '--mode-multipage', '--check-zones', '--cl', 'Edge.Cuts'];
+  run(...copper, '-l', sides, '-o', 'copper.pdf', `${project}.kicad_pcb`);
   run(...look, '-l', 'F.Fab,Edge.Cuts', '-o', 'places.pdf', `${project}.kicad_pcb`);
 
   console.log('All files, SHA-256   ', sum(second));

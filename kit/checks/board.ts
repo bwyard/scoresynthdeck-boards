@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { type Board, itemsOf, screwsOf } from '../board';
 import { roomOf } from '../item';
-import { boardNode, namesOf } from '../kicad/pcb';
+import { boardNode, namesOf, stampBox } from '../kicad/pcb';
 import { schematics, symbolLibrary } from '../kicad/schematic';
 import { write } from '../kicad/text';
 import type { Box } from '../part';
@@ -96,6 +96,25 @@ export const testBoard = (board: Board) => {
       return isOutside(room) || taken.some((other) => between(room, other) < 0);
     });
     expect(wrong.map(({ name }) => name)).toEqual([]);
+  });
+
+  test('name and revision are printed on the board, where no part, screw or mark is', () => {
+    const [x, y] = [size.width / 2 - 0.4, size.height / 2 - 0.4];
+    const [left, bottom, right, top] = stampBox(board);
+    expect(Math.min(left + x, bottom + y, x - right, y - top)).toBeGreaterThan(0);
+    const taken = [
+      ...items.map((item) => [item.name, roomOf(item)] as const),
+      ...screwsOf(board).map((at) => ['screw', square(at, 3)] as const),
+      ...marks.map((at) => ['mark', square(at, 1.25)] as const),
+    ];
+    const below = taken.filter(([, box]) => between(stampBox(board), box) < 0.1);
+    expect(below.map(([name]) => name)).toEqual([]);
+  });
+
+  test('every exception names parts of this board', () => {
+    const { exceptions = [] } = board;
+    const wanted = exceptions.flatMap(({ parts }) => parts);
+    expect(wanted.filter((part) => !items.some(({ name }) => name === part))).toEqual([]);
   });
 
   test('three marks for the machine, clear of the edge, that look different when the board is turned', () => {

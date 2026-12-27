@@ -2,11 +2,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Board } from './board';
+import { checkRules } from './checks/bad';
 import { checkBoard } from './checks/kicad';
 import { kicadProblems, modelProblems, need } from './tools';
 
 /**
- * Everything, for each board: writes the KiCad project, has KiCad check the drawing and the board, compares the
+ * First the bad board, to see that our rules are read. Then everything, for each board: writes the KiCad project, has KiCad check the drawing and the board, compares the
  * connections, runs the bench, fills the documents, and runs the tests. `bun kit/all.ts`, with the names of folders for only
  * those boards. `--no-bench` is for a PC without the makers' models, and `--kicad` only does what needs KiCad.
  */
@@ -48,10 +49,16 @@ const kicad = async (name: string): Promise<Step> => {
   const { BOARD } = (await import(`../boards/${name}/board.ts`)) as Readonly<{ BOARD: Board }>;
   return { what, isGood: await checkBoard(BOARD, `${ROOT}out/${name}/kicad`) };
 };
+const rules = async (): Promise<Step> => {
+  const what = 'The bad board: KiCad reads our rules';
+  console.log(`
+${what}`);
+  return { what, isGood: await checkRules(`${ROOT}out/bad-board`) };
+};
 /** One after the other: each of them needs the whole PC. */
 const checked = await chosen.reduce<Promise<readonly Step[]>>(
   async (before, name) => [...(await before), await kicad(name)],
-  Promise.resolve([]),
+  rules().then((step) => [step]),
 );
 const bun = process.execPath;
 const VITEST = fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url));

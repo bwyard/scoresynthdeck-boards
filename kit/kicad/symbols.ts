@@ -139,6 +139,25 @@ const SHAPES: Readonly<Record<string, readonly Node[]>> = {
       [-1.2, -0.7],
     ]),
   ],
+  D_LED: [
+    ...[...leads(0.8), triangle],
+    line([
+      [-0.8, 1],
+      [-0.8, -1],
+    ]),
+    // The light that comes out.
+    ...[0, 0.9].flatMap((x) => [
+      line([
+        [x - 0.4, 1.3],
+        [x - 1, 2.1],
+      ]),
+      line([
+        [x - 1, 1.7],
+        [x - 1, 2.1],
+        [x - 0.6, 2],
+      ]),
+    ]),
+  ],
   D_SURGE: [
     ...leads(0.8),
     triangle,
@@ -150,18 +169,31 @@ const SHAPES: Readonly<Record<string, readonly Node[]>> = {
     ]),
   ],
 };
+const KINDS: readonly (readonly [number: RegExp, name: string])[] = [
+  ...([
+    [/^SMAJ/, 'D_SURGE'],
+    [/^SS14/, 'D_SCHOTTKY'],
+    [/^1N/, 'D'],
+    [/^15006/, 'D_LED'],
+  ] as const),
+  ...([
+    [/^SRN/, 'L'],
+    [/^MH/, 'FERRITE'],
+    [/^T520/, 'C_POLAR'],
+    [/^R[CT]\d/, 'R'],
+    [/^(C\d|CL|EEE)/, 'C'],
+  ] as const),
+];
 const simpleKind = ({ number }: Part) => {
-  if (number.startsWith('SMAJ')) return 'D_SURGE';
-  if (number.startsWith('SS14')) return 'D_SCHOTTKY';
-  if (number.startsWith('1N')) return 'D';
-  if (number.startsWith('SRN')) return 'L';
-  if (number.startsWith('MH')) return 'FERRITE';
-  if (number.startsWith('T520')) return 'C_POLAR';
-  return /^R[CT]/.test(number) ? 'R' : 'C';
+  const [, name] = KINDS.find(([start]) => start.test(number)) ?? [];
+  if (name === undefined) throw new Error(`There is no drawing for ${number}`);
+  return name;
 };
 const simple = (part: Part): Drawing => {
   const name = simpleKind(part);
-  const unit: Unit = { pins: twoPins(part), shapes: SHAPES[name] ?? [], box: [-2, -1.4, 2, 1.4] };
+  // The arrows of a light are higher than the others.
+  const top = name === 'D_LED' ? 2.2 : 1.4;
+  const unit: Unit = { pins: twoPins(part), shapes: SHAPES[name] ?? [], box: [-2, -1.4, 2, top] };
   return { name, units: [unit], showsNames: false, prefix: name.slice(0, 1) };
 };
 

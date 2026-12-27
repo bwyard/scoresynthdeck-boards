@@ -1,22 +1,19 @@
+import { OURS } from '../../fabs/limits';
 import { type Board, itemsOf, screwsOf } from '../board';
 import { type Item, onBoard, type Place, roomOf } from '../item';
 import type { Box } from '../part';
+import { copperNodes, onSheet, type Spot } from './copper';
 import { bodyOf, HOLE, hole, isMarked, MARK, mark, nameOf } from './footprints';
 import { fieldsOf, placeOf } from './schematic';
 import { effects, idOf, inLibrary, madeBy, type Node, stroke, text } from './text';
 
-/** Writes the board for KiCad: every part in its place and connected, names that can be read, and the wires. */
-const MIDDLE = [148, 105] as const;
-type Spot = readonly [x: number, y: number];
-const onSheet = ([x, y]: readonly number[]) =>
-  [MIDDLE[0] + (x ?? 0), MIDDLE[1] - (y ?? 0)] as const;
-
+/** Writes the board for KiCad: every part in its place and connected, names that can be read, and the copper. */
 const between = ([al, ab, ar, at]: Box, [bl, bb, br, bt]: Box) =>
   Math.max(Math.max(al, bl) - Math.min(ar, br), Math.max(ab, bb) - Math.min(at, bt));
 const around = ([x, y]: Spot, half: number): Box => [x - half, y - half, x + half, y + half];
 
 /** The factory prints letters from 1 mm high and lines from 0.15 mm wide. */
-const LETTER = 1;
+const LETTER = OURS.letter;
 export type Words = Readonly<{ name: string; words: string; at: Spot; turn: 0 | 90; size: number }>;
 const roomFor = (words: string, size: number, turn: 0 | 90) => {
   const [long, high] = [words.length * size * 0.88 + 0.1, size * 1.3];
@@ -33,6 +30,12 @@ const printed = ({ name, part, says, isLeftOut }: Item) => {
   if (name.startsWith('J')) return `${name} ${says ?? ''}`;
   return isMarked(part) || /^(L|FB)/.test(name) ? name : '';
 };
+/** Which board this is, and which version of it. */
+export const stampOf = ({ project, revision, stamp }: Board): Words => ({
+  ...{ name: 'stamp', words: `${project} ${revision}`, at: stamp.at },
+  ...{ turn: stamp.turn ?? 0, size: stamp.size ?? LETTER },
+});
+export const stampBox = (board: Board) => boxOf(stampOf(board));
 const halfOf = ({ size }: Board): Spot => [size.width / 2, size.height / 2];
 const isInside = ([w, h]: Spot, [l, b, r, t]: Box) =>
   l > 0.4 - w && r < w - 0.4 && b > 0.4 - h && t < h - 0.4;
@@ -42,6 +45,7 @@ const blockedOn = (board: Board): readonly Box[] => [
     .map(([l, b, r, t]): Box => [l - 0.1, b - 0.1, r + 0.1, t + 0.1]),
   ...screwsOf(board).map((at) => around(at, 3)),
   ...board.marks.map(([x, y]) => around([x, y], 1.3)),
+  stampBox(board),
 ];
 const FAR = [0.1, 0.3, 0.6, 1, 1.5, 2, 2.6];
 const SLIDE = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3, 4, -4, 5, -5];
@@ -237,34 +241,6 @@ const printedNodes = (names: readonly Words[]): readonly Node[] =>
       ...['gr_text', text(words), ['at', ...onSheet(at), turn], ['layer', text('F.SilkS')]],
       ...[idOf(`words ${name}`), effects(size, [], size * 0.15)],
     ]);
-const VIA = { copper: 0.6, hole: 0.3 } as const;
-const wireNodes = (board: Board): readonly Node[] => {
-  const { tracks = [], vias = [] } = board;
-  const known = new Set(itemsOf(board).flatMap(({ nets }) => Object.values(nets)));
-  const netOf = (net: string): Node => {
-    if (!known.has(net)) throw new Error(`A wire of ${net}, and no part has that net`);
-    return ['net', text(net)];
-  };
-  return [
-    ...tracks.flatMap(({ net, layer, width, points }) =>
-      points.slice(1).map((to, i): Node => {
-        const from = points[i] ?? to;
-        return [
-          ...['segment', ['start', ...onSheet(from)], ['end', ...onSheet(to)], ['width', width]],
-          ...[['layer', text(layer)], netOf(net)],
-          idOf(`track ${layer} ${from.join()} ${to.join()}`),
-        ];
-      }),
-    ),
-    ...vias.map(
-      ({ net, at }): Node => [
-        ...['via', ['at', ...onSheet(at)], ['size', VIA.copper], ['drill', VIA.hole]],
-        ...[['layers', text('F.Cu'), text('B.Cu')], netOf(net)],
-        idOf(`via ${at.join()}`),
-      ],
-    ),
-  ];
-};
 export const boardNode = (board: Board): Node => {
   const { project, title, revision, layers, marks, holes } = board;
   const items = itemsOf(board);
@@ -297,7 +273,11 @@ export const boardNode = (board: Board): Node => {
         body: hole(`hole ${String(i)}`, holes.diameter),
       }),
     ),
-    ...[...outline(halfOf(board)), ...printedNodes(names), ...wireNodes(board)],
+    ...[
+      ...outline(halfOf(board)),
+      ...printedNodes([stampOf(board), ...names]),
+      ...copperNodes(board),
+    ],
     ['embedded_fonts', 'no'],
   ];
 };

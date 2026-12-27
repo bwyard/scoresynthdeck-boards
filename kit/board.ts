@@ -1,3 +1,4 @@
+import type { Exception } from '../fabs/limits';
 import type { Item, Place } from './item';
 
 /** Everything that the kit has to know about a board. Each board has one of these, in the file `board.ts` of its folder. */
@@ -27,9 +28,14 @@ export type Board = Readonly<{
   /** Words on the first page of the drawing. */
   welcome: readonly Note[];
   plugs?: Plugs;
+  /** Name and revision, printed on the board. `at` is their middle, and the letters are 1 mm high when nothing is said. */
+  stamp: Readonly<{ at: Point; turn?: 0 | 90; size?: number }>;
+  /** Where the holes are smaller than on the rest of the board. */
+  exceptions?: readonly Exception[];
   /** The wires. As long as there are none, KiCad may say that they are not there yet, and nothing else. */
   tracks?: readonly Track[];
   vias?: readonly Via[];
+  areas?: readonly Area[];
 }>;
 /** How plugs are drawn. */
 export type Plugs = Readonly<{
@@ -38,13 +44,19 @@ export type Plugs = Readonly<{
   /** With more room between their contacts, for a resistor in each line. */
   wide?: readonly string[];
 }>;
+type Point = readonly [x: number, y: number];
+/** Copper, from the top to the bottom. A board with two layers has the first and the last. */
+export type Layer = 'F.Cu' | 'In1.Cu' | 'In2.Cu' | 'B.Cu';
 export type Track = Readonly<{
   net: string;
-  layer: 'F.Cu' | 'B.Cu';
+  layer: Layer;
   width: number;
-  points: readonly (readonly [x: number, y: number])[];
+  points: readonly Point[];
 }>;
-export type Via = Readonly<{ net: string; at: readonly [x: number, y: number] }>;
+/** With the usual hole and copper when nothing is said. */
+export type Via = Readonly<{ net: string; at: Point; hole?: number; copper?: number }>;
+/** Copper everywhere on a layer, or inside these corners, and around everything of another net. */
+export type Area = Readonly<{ net: string; layer: Layer; corners?: readonly Point[] }>;
 
 type Note = readonly [x: number, y: number, words: string];
 /** Where a part is on a page of the drawing, in steps of 1.27 mm from the top left. */
